@@ -95,6 +95,32 @@ func TestInspectRequest_reads_mixed_image_config_field_forms(t *testing.T) {
 	}
 }
 
+func TestInspectRequest_supports_gemini_nano_banana_3_tiers(t *testing.T) {
+	tests := []struct {
+		name       string
+		body       string
+		wantTokens int64
+	}{
+		{name: "default 1K", body: `{"contents":[]}`, wantTokens: imageTokens1K},
+		{name: "1K", body: `{"generationConfig":{"imageConfig":{"imageSize":"1K"}}}`, wantTokens: imageTokens1K},
+		{name: "2K", body: `{"generationConfig":{"imageConfig":{"imageSize":"2K"}}}`, wantTokens: imageTokens2K},
+		{name: "4K", body: `{"generationConfig":{"imageConfig":{"imageSize":"4K"}}}`, wantTokens: nanoBanana3Tokens4K},
+		{name: "8K", body: `{"generationConfig":{"imageConfig":{"imageSize":"8K"}}}`, wantTokens: nanoBanana3Tokens8K},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			metadata, ok := InspectRequest("/v1beta/models/gemini-nano-banana-3:generateContent", []byte(test.body))
+			if !ok {
+				t.Fatalf("expected gemini-nano-banana-3 to be supported")
+			}
+			if metadata.PerImageTokens() != test.wantTokens {
+				t.Fatalf("PerImageTokens() = %d, want %d", metadata.PerImageTokens(), test.wantTokens)
+			}
+		})
+	}
+}
+
 func TestNativeModelFromPath_accepts_only_exact_native_model_routes(t *testing.T) {
 	tests := []struct {
 		name string

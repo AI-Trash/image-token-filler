@@ -25,6 +25,7 @@ func NewFillers() []filler.Filler {
 	return []filler.Filler{
 		modelFiller{model: stableModel},
 		modelFiller{model: previewModel},
+		modelFiller{model: nanoBanana3Model},
 	}
 }
 
@@ -57,7 +58,7 @@ func (model modelFiller) ParseRequest(
 	if err := json.Unmarshal(body, &payload); err != nil {
 		return nil, fmt.Errorf("parse Gemini request: %w", err)
 	}
-	return requestContext{perImageTokens: imageTokensForSize(payload.requestedImageSize())}, nil
+	return requestContext{perImageTokens: imageTokensForSize(model.model, payload.requestedImageSize())}, nil
 }
 
 func (model modelFiller) NewResponseObserver(

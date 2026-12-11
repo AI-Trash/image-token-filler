@@ -9,6 +9,7 @@ import (
 const (
 	stableModel  = "gemini-3.1-flash-image"
 	previewModel = "gemini-3.1-flash-image-preview"
+	nanoBanana3Model = "gemini-nano-banana-3"
 )
 
 type RequestMetadata struct {
@@ -43,7 +44,7 @@ func InspectRequest(path string, body []byte) (RequestMetadata, bool) {
 	}
 
 	return RequestMetadata{
-		perImageTokens: imageTokensForSize(payload.requestedImageSize()),
+		perImageTokens: imageTokensForSize(model, payload.requestedImageSize()),
 		streaming:      streaming,
 	}, true
 }
@@ -97,7 +98,7 @@ func trimNativeAction(path string) (string, bool, bool) {
 }
 
 func isSupportedModel(model string) bool {
-	return model == stableModel || model == previewModel
+	return model == stableModel || model == previewModel || model == nanoBanana3Model
 }
 
 func (payload requestPayload) requestedImageSize() string {
@@ -122,8 +123,24 @@ func (payload requestPayload) requestedImageSize() string {
 	return ""
 }
 
-func imageTokensForSize(imageSize string) int64 {
-	switch normalizeImageSize(imageSize) {
+func imageTokensForSize(model, imageSize string) int64 {
+	normalized := normalizeImageSize(imageSize)
+	if model == nanoBanana3Model {
+		switch normalized {
+		case "2k", "2048":
+			return imageTokens2K
+		case "4k", "4096":
+			return nanoBanana3Tokens4K
+		case "8k", "8192":
+			return nanoBanana3Tokens8K
+		case "1k", "1024", "":
+			return imageTokens1K
+		default:
+			return imageTokens1K
+		}
+	}
+
+	switch normalized {
 	case "512", "0.5k":
 		return imageTokens512
 	case "2k", "2048":
