@@ -8,10 +8,10 @@ import (
 )
 
 const (
-	imageTokens512 int64 = 747
-	imageTokens1K  int64 = 1120
-	imageTokens2K  int64 = 1680
-	imageTokens4K  int64 = 2520
+	imageTokens512      int64 = 747
+	imageTokens1K       int64 = 1120
+	imageTokens2K       int64 = 1680
+	imageTokens4K       int64 = 2520
 	nanoBanana3Tokens4K int64 = 3780
 	nanoBanana3Tokens8K int64 = 11340
 )

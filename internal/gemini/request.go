@@ -7,8 +7,8 @@ import (
 )
 
 const (
-	stableModel  = "gemini-3.1-flash-image"
-	previewModel = "gemini-3.1-flash-image-preview"
+	stableModel      = "gemini-3.1-flash-image"
+	previewModel     = "gemini-3.1-flash-image-preview"
 	nanoBanana3Model = "gemini-nano-banana-3"
 )
 
